@@ -102,7 +102,7 @@ void identify_bridges_kernel(
         // CASE 1: Alias vertex
         if (i >= numVert) {
             if (d_isPartOfFund[i] == 0) {    
-                printf("BRIDGE (alias): %d -- %d", i, par);
+                printf("BRIDGE (alias): %d -- %d\n\n", i, par);
                 d_cut_vertex[par] = 1;
                 // printf("%d is UNSAFE, par is %d and cutVertex[par]: %d\n",i, par, d_cut_vertex[par]);
                 return;   // not safe → treat as bridge, no hook
@@ -112,7 +112,7 @@ void identify_bridges_kernel(
         // CASE 2: Original vertex
         else {
             if (d_isPartOfFund[i] == 0)
-                printf("BRIDGE (original): %d -- %d", i, par);
+                printf("BRIDGE (original): %d -- %d\n\n", i, par);
                 return;   // not part of fund → bridge, no hook
         }
 

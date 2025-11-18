@@ -101,7 +101,7 @@ void identify_bridges_kernel(
 
         // CASE 1: Alias vertex
         if (i >= numVert) {
-            if (d_isSafe[i] == 0) {    // or != 0 depending on your convention
+            if (d_isPartOfFund[i] == 0) {    // or != 0 depending on your convention
                 // printf("%d is UNSAFE and par is %d\n", i, par);
                 d_cut_vertex[par] = 1;
                 // printf("%d is UNSAFE, par is %d and cutVertex[par]: %d\n",i, par, d_cut_vertex[par]);

@@ -37,6 +37,8 @@ void find_LCA(
             return;
         }
 
+        printf("to: %d, from: %d\n", to, from);
+
         int higher = distance[to] < distance[from] ? to : from;
         int lower = higher == to ? from : to;
         int diff = distance[lower] - distance[higher];

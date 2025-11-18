@@ -147,7 +147,7 @@ g_bcc_ds.total_vertices = total_vertices;
         "Memcpy failed for d_isPartofFund (full)"
     );
 
-    std::cout << "\nIsSafe array:\n";
+    std::cout << "Part of Fundamental cycle array:\n";
     for (int i = 0; i < total_vertices; i++)
         std::cout << i << " : " << h_isPartofFund[i] << "\n";
 

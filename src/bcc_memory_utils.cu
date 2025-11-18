@@ -29,7 +29,7 @@ gpu_bcc::gpu_bcc(int vertices, long edges) : numVert(vertices), numEdges(edges) 
     CUDA_CHECK(cudaMalloc(&d_isSafe,        2 * vert_size), "Failed to allocate memory for d_isSafe");
     CUDA_CHECK(cudaMalloc(&d_cut_vertex,    vert_size), "Failed to allocate memory for d_cut_vertex");
     CUDA_CHECK(cudaMalloc(&d_imp_bcc_num,   vert_size), "Failed to allocate memory for d_imp_bcc_num");
-    CUDA_CHECK(cudaMalloc(&d_isPartofFund,  vert_size), "Failed to allocate memory for d_isPartofFund");
+    CUDA_CHECK(cudaMalloc(&d_isPartofFund,  2 * vert_size), "Failed to allocate memory for d_isPartofFund");
     CUDA_CHECK(cudaMalloc(&d_is_baseVertex, vert_size), "Failed to allocate memory for d_is_baseVertex");
     CUDA_CHECK(cudaMalloc(&d_nonTreeEdgeId, numVert * sizeof(long)), "Failed to allocate memory for d_nonTreeEdgeId");
 

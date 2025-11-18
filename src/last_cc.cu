@@ -90,8 +90,8 @@ void identify_bridges_kernel(
     // ------------------------------------------------------
     // PART 2: Process parent edges (tree edges i → parent[i])
     // ------------------------------------------------------
-    if (tid < total_vertices)
-    {
+    if (tid < total_vertices) {
+
         int i   = tid;
         int par = d_parent[i];
 
@@ -101,8 +101,8 @@ void identify_bridges_kernel(
 
         // CASE 1: Alias vertex
         if (i >= numVert) {
-            if (d_isPartOfFund[i] == 0) {    // or != 0 depending on your convention
-                // printf("%d is UNSAFE and par is %d\n", i, par);
+            if (d_isPartOfFund[i] == 0) {    
+                printf("BRIDGE (alias): %d -- %d", i, par);
                 d_cut_vertex[par] = 1;
                 // printf("%d is UNSAFE, par is %d and cutVertex[par]: %d\n",i, par, d_cut_vertex[par]);
                 return;   // not safe → treat as bridge, no hook
@@ -112,6 +112,7 @@ void identify_bridges_kernel(
         // CASE 2: Original vertex
         else {
             if (d_isPartOfFund[i] == 0)
+                printf("BRIDGE (original): %d -- %d", i, par);
                 return;   // not part of fund → bridge, no hook
         }
 
@@ -133,8 +134,7 @@ void debug_cut_kernel(
     const int *d_isSafe,
     const int *d_isPartOfFund,
     const int *d_rep,
-    const int *d_cut_vertex)
-{
+    const int *d_cut_vertex) {
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
     if (tid >= total_vertices) return;
 

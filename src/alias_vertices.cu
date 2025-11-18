@@ -163,27 +163,28 @@ g_bcc_ds.total_vertices = total_vertices;
         "Memcpy failed for d_isPartofFund (partial)"
     );
 
-    for (int i = 0; i < total_vertices; i++) {
+    // for (int i = 0; i < total_vertices; i++) {
 
-        int par = h_parent[i];
+    //     int par = h_parent[i];
 
-        // skip root / invalid parent
-        if (par < 0 || par >= total_vertices) continue;
-        if (i == par) continue;
+    //     // skip root / invalid parent
+    //     if (par < 0 || par >= total_vertices) continue;
+    //     if (i == par) continue;
 
-        // CASE 1: Alias vertex
-        if (i >= numVert) {
-            if (h_isPartofFund[i] == 0) { 
-                std::cout << "BRIDGE (alias): " << i << " -- " << par << "\n";
-            }
-        }
+    //     // CASE 1: Alias vertex
+    //     if (i >= numVert) {
+    //         if (h_isPartofFund[i] == 0) { 
+    //             std::cout << "BRIDGE (alias): " << i << " -- " << par << "\n";
+    //         }
+    //     }
 
-        // CASE 2: Original vertex
-        else {
-            if (h_isPartOfFund[i] == 0) {
-                std::cout << "BRIDGE (original): " << i << " -- " << par << "\n";
-            }
-        }
-    }
+    //     // CASE 2: Original vertex
+    //     else {
+    //         if (h_isPartOfFund[i] == 0) {
+    //             std::cout << "BRIDGE (original): " << i << " -- " << par << "\n";
+    //         }
+    //     }
+    // }
+    
 #endif
 }

@@ -52,7 +52,7 @@ void create_alias_vertices(
         // set parent of alias vertex
         d_parent[alias_vertex] = old_parent;
 
-        if(d_isPartofFund[v]) 
+        if(d_isPartofFund[old_parent]) 
             d_isPartofFund[alias_vertex] = 1;
     }
 }

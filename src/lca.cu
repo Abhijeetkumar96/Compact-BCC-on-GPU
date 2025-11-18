@@ -135,8 +135,6 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
 
         // Copying data from device to host
         CUDA_CHECK(cudaMemcpy(host_isPartofFund.data(),  d_isPartofFund,  vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_isPartofFund to host");
-        CUDA_CHECK(cudaMemcpy(host_isSafe.data(),        d_isSafe,        vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_isSafe to host");
-        CUDA_CHECK(cudaMemcpy(host_nonTreeEdgeId.data(), d_nonTreeEdgeId, vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_nonTreeEdgeId to host");
         CUDA_CHECK(cudaMemcpy(host_isBaseVertex.data(),  d_is_baseVertex, vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_isBaseVertex to host");
         CUDA_CHECK(cudaMemcpy(host_baseVertex.data(),    d_baseVertex, non_tree_edges_size, cudaMemcpyDeviceToHost), "Failed to copy d_baseVertex to host");
 

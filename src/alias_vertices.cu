@@ -34,7 +34,7 @@ void create_alias_vertices(
         const int *d_rep,
         const int *d_is_baseVertex,
         const int *d_inclusive,
-        int *d_parent, int *d_isSafe)
+        int *d_parent, int *d_isPartofFund)
 {
     int v = blockIdx.x * blockDim.x + threadIdx.x;
     if (v >= n) return;
@@ -52,8 +52,8 @@ void create_alias_vertices(
         // set parent of alias vertex
         d_parent[alias_vertex] = old_parent;
 
-        if(d_isSafe[v]) 
-            d_isSafe[alias_vertex] = 1;
+        if(d_isPartofFund[v]) 
+            d_isPartofFund[alias_vertex] = 1;
     }
 }
 
@@ -64,7 +64,7 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
     int *d_is_baseVertex =  g_bcc_ds.d_is_baseVertex; // My parent is lca or not
     int* d_mark          =  g_bcc_ds.d_imp_bcc_num;
     int *d_parent        =  g_bcc_ds.d_parent;
-    int *d_isSafe        =  g_bcc_ds.d_isSafe;
+    int *d_isPartofFund        =  g_bcc_ds.d_isPartofFund;
     int *d_isPartofFund  =  g_bcc_ds.d_isPartofFund;
 
     int threads = 1024;
@@ -103,7 +103,7 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
         d_is_baseVertex,
         d_inclusive,
         d_parent,
-        d_isSafe
+        d_isPartofFund
     );
 
     CUDA_CHECK(cudaDeviceSynchronize(), "Failed to Synchronize");
@@ -128,12 +128,12 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
         }
 
         // ---- print isSafe ----
-        std::vector<int> h_isSafe(total_vertices);
-        cudaMemcpy(h_isSafe.data(), d_isSafe, total_vertices * sizeof(int), cudaMemcpyDeviceToHost);
+        std::vector<int> h_isPartofFund(total_vertices);
+        cudaMemcpy(h_isPartofFund.data(), d_isPartofFund, total_vertices * sizeof(int), cudaMemcpyDeviceToHost);
 
         std::cout << "\nIsSafe array:\n";
         for (int i = 0; i < total_vertices; i++)
-            std::cout << i << " : " << h_isSafe[i] << "\n";
+            std::cout << i << " : " << h_isPartofFund[i] << "\n";
 
         // ---- print bridges ----
         std::cout << "\nIdentified Bridges:\n";
@@ -154,7 +154,7 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
 
             // CASE 1: Alias vertex ------------------------------------------
             if (i >= numVert) {
-                if (h_isSafe[i] == 0) { 
+                if (h_isPartofFund[i] == 0) { 
                     std::cout << "BRIDGE (alias): " << i << " -- " << par << "\n";
                 }
             }

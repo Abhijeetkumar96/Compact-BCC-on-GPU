@@ -97,73 +97,93 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
     CUDA_CHECK(cudaFree(d_temp_storage), "Failed to free d_temp_storage");
 
     create_alias_vertices<<<blocks,threads>>>(
-        numVert,
-        d_rep,
-        d_is_baseVertex,
-        d_inclusive,
-        d_parent,
-        d_isPartofFund
+    numVert,
+    d_rep,
+    d_is_baseVertex,
+    d_inclusive,
+    d_parent,
+    d_isPartofFund
+);
+
+CUDA_CHECK(cudaDeviceSynchronize(), "Kernel launch failed: create_alias_vertices");
+
+int last = 0;
+CUDA_CHECK(
+    cudaMemcpy(&last,
+               d_inclusive + (numVert - 1),
+               sizeof(int),
+               cudaMemcpyDeviceToHost),
+    "Memcpy failed for d_inclusive[last]"
+);
+
+int alias_vertices = last;            // inclusive sum gives final count
+int total_vertices = numVert + alias_vertices;
+
+std::vector<int> h_parent(total_vertices);
+CUDA_CHECK(
+    cudaMemcpy(h_parent.data(),
+               d_parent,
+               total_vertices * sizeof(int),
+               cudaMemcpyDeviceToHost),
+    "Memcpy failed for d_parent"
+);
+
+std::cout << "Total vertices = " << total_vertices << "\n";
+g_bcc_ds.total_vertices = total_vertices;
+
+#ifdef DEBUG
+    std::cout << "Parent array:\n";
+    for (int i = 0; i < total_vertices; i++) {
+        std::cout << i << " -> " << h_parent[i] << "\n";
+    }
+
+    // ---- print isSafe ----
+    std::vector<int> h_isPartofFund(total_vertices);
+    CUDA_CHECK(
+        cudaMemcpy(h_isPartofFund.data(),
+                   d_isPartofFund,
+                   total_vertices * sizeof(int),
+                   cudaMemcpyDeviceToHost),
+        "Memcpy failed for d_isPartofFund (full)"
     );
 
-    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to Synchronize");
+    std::cout << "\nIsSafe array:\n";
+    for (int i = 0; i < total_vertices; i++)
+        std::cout << i << " : " << h_isPartofFund[i] << "\n";
 
-    int last;
-    cudaMemcpy(&last, d_inclusive + (numVert - 1), sizeof(int), cudaMemcpyDeviceToHost);
+    // ---- print bridges ----
+    std::cout << "\nIdentified Bridges:\n";
 
-    int alias_vertices = last;            // inclusive sum gives final count
-    int total_vertices = numVert + alias_vertices;
-
-    std::vector<int> h_parent(total_vertices);
-    cudaMemcpy(h_parent.data(), d_parent, total_vertices * sizeof(int), cudaMemcpyDeviceToHost);
-
-    std::cout << "Total vertices = " << total_vertices << "\n";
-    g_bcc_ds.total_vertices = total_vertices;
-    
-    #ifdef DEBUG
-        std::cout << "Parent array:\n";
-
-        for (int i = 0; i < total_vertices; i++) {
-            std::cout << i << " -> " << h_parent[i] << "\n";
-        }
-
-        // ---- print isSafe ----
-        std::vector<int> h_isPartofFund(total_vertices);
-        cudaMemcpy(h_isPartofFund.data(), d_isPartofFund, total_vertices * sizeof(int), cudaMemcpyDeviceToHost);
-
-        std::cout << "\nIsSafe array:\n";
-        for (int i = 0; i < total_vertices; i++)
-            std::cout << i << " : " << h_isPartofFund[i] << "\n";
-
-        // ---- print bridges ----
-        std::cout << "\nIdentified Bridges:\n";
-
-        std::vector<int> h_isPartOfFund(numVert);
+    std::vector<int> h_isPartOfFund(numVert);
+    CUDA_CHECK(
         cudaMemcpy(h_isPartOfFund.data(),
                    d_isPartofFund,
                    numVert * sizeof(int),
-                   cudaMemcpyDeviceToHost);
+                   cudaMemcpyDeviceToHost),
+        "Memcpy failed for d_isPartofFund (partial)"
+    );
 
-        for (int i = 0; i < total_vertices; i++) {
+    for (int i = 0; i < total_vertices; i++) {
 
-            int par = h_parent[i];
+        int par = h_parent[i];
 
-            // skip root / invalid parent
-            if (par < 0 || par >= total_vertices) continue;
-            if(i == par) continue;
+        // skip root / invalid parent
+        if (par < 0 || par >= total_vertices) continue;
+        if (i == par) continue;
 
-            // CASE 1: Alias vertex ------------------------------------------
-            if (i >= numVert) {
-                if (h_isPartofFund[i] == 0) { 
-                    std::cout << "BRIDGE (alias): " << i << " -- " << par << "\n";
-                }
-            }
-
-            // CASE 2: Original vertex ---------------------------------------
-            else {
-                if (h_isPartOfFund[i] == 0) {
-                    std::cout << "BRIDGE (original): " << i << " -- " << par << "\n";
-                }
+        // CASE 1: Alias vertex
+        if (i >= numVert) {
+            if (h_isPartofFund[i] == 0) { 
+                std::cout << "BRIDGE (alias): " << i << " -- " << par << "\n";
             }
         }
-    #endif
+
+        // CASE 2: Original vertex
+        else {
+            if (h_isPartOfFund[i] == 0) {
+                std::cout << "BRIDGE (original): " << i << " -- " << par << "\n";
+            }
+        }
+    }
+#endif
 }

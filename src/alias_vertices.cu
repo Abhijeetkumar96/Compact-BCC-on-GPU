@@ -64,7 +64,6 @@ void add_alias_vertices(gpu_bcc& g_bcc_ds) {
     int *d_is_baseVertex =  g_bcc_ds.d_is_baseVertex; // My parent is lca or not
     int* d_mark          =  g_bcc_ds.d_imp_bcc_num;
     int *d_parent        =  g_bcc_ds.d_parent;
-    int *d_isPartofFund        =  g_bcc_ds.d_isPartofFund;
     int *d_isPartofFund  =  g_bcc_ds.d_isPartofFund;
 
     int threads = 1024;

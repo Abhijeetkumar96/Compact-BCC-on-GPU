@@ -74,9 +74,13 @@ opt: NVCCFLAGS += -O3
 opt: CPPFLAGS += -O3
 opt: cuda_bcc serial_BCC checker
 
+debug: NVCCFLAGS += -DDEBUG
+debug: CPPFLAGS += -DDEBUG
+debug: cuda_bcc serial_BCC checker
+
 opt-parallel:
 	make opt -j$(nproc)
-
+	
 # Help target for displaying usage information
 help:
 	@echo "Available commands:"

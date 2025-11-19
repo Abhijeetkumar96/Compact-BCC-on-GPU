@@ -112,18 +112,26 @@ void identify_bridges_kernel(
 
         // CASE 2: Original vertex
         else {
-            if (d_isPartOfFund[i] == 0)
-                printf("BRIDGE (original): %d -- %d\n\n", i, par);
+            if (d_isPartOfFund[i] == 0) {
+                printf("BRIDGE (original): %d -- %d\n", i, par);
+
                 int u = i;
                 int v = par;
-                if(d_offset[u+1] - d_offset[u] > 1) {
+
+                if (d_offset[u+1] - d_offset[u] > 1) {
+                    printf("  marking %d as CUT VERTEX (deg=%d)\n", 
+                            u, d_offset[u+1] - d_offset[u]);
                     d_cut_vertex[u] = 1;
                 }
 
-                if(d_offset[v+1] - d_offset[v] > 1) {
+                if (d_offset[v+1] - d_offset[v] > 1) {
+                    printf("  marking %d as CUT VERTEX (deg=%d)\n", 
+                            v, d_offset[v+1] - d_offset[v]);
                     d_cut_vertex[v] = 1;
                 }
+
                 return;   // not part of fund → bridge, no hook
+            }
         }
 
         // If we reach here, (i, par) is considered "non-bridge" and

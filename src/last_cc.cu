@@ -69,6 +69,15 @@ void identify_bridges_kernel(
 
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
 
+    if (tid == 0) {
+        printf("---- d_offset array (size = %d) ----\n", total_vertices + 1);
+        for (int x = 0; x <= total_vertices; x++) {
+            printf("offset[%d] = %ld\n", x, d_offset[x]);
+        }
+        printf("------------------------------------\n");
+    }
+
+
     // ------------------------------------------------------
     // PART 1: Process all non-tree edges (source–destination)
     // ------------------------------------------------------

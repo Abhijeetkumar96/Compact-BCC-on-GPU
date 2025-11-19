@@ -57,6 +57,7 @@ void identify_bridges_kernel(
         int numEdges,
         const int *d_source,
         const int *d_destination,
+        const long *d_offset,
         int *d_rep,
         int *d_flag,
         int* d_cut_vertex, 
@@ -113,6 +114,13 @@ void identify_bridges_kernel(
         else {
             if (d_isPartOfFund[i] == 0)
                 printf("BRIDGE (original): %d -- %d\n\n", i, par);
+                if(d_offset[u+1] - d_offset[u] > 1) {
+                    d_cutVertex[u] = 1;
+                }
+
+                if(d_offset[v+1] - d_offset[v] > 1) {
+                    d_cutVertex[v] = 1;
+                }
                 return;   // not part of fund → bridge, no hook
         }
 
@@ -169,6 +177,7 @@ void last_cc(gpu_bcc& g_bcc_ds) {
     int *d_isSafe        = g_bcc_ds.d_isSafe;
     int *d_cut_vertex    = g_bcc_ds.d_cut_vertex;
     int *d_isPartofFund  = g_bcc_ds.d_isPartofFund;
+    long *d_offset       =  g_bcc_ds.d_vertices;
 
     const int numThreads = 1024;
 
@@ -203,6 +212,7 @@ void last_cc(gpu_bcc& g_bcc_ds) {
             numEdges,
             u_arr,
             v_arr,
+            d_offset,
             d_rep,
             d_flag,
             d_cut_vertex,

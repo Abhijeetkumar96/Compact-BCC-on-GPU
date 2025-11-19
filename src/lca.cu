@@ -153,6 +153,7 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
         print_vector(host_nonTreeEdgeId, "Non Tree Edge ID");
         print_vector(host_baseVertex, "Base Vertex");
         print(host_isBaseVertex, "isBaseVertex");
+        print(host_associated_lca, "associated lca");
     #endif
         
     // call cc 

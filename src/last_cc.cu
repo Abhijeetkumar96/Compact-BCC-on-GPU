@@ -117,11 +117,11 @@ void identify_bridges_kernel(
                 int u = i;
                 int v = par;
                 if(d_offset[u+1] - d_offset[u] > 1) {
-                    d_cutVertex[u] = 1;
+                    d_cut_vertex[u] = 1;
                 }
 
                 if(d_offset[v+1] - d_offset[v] > 1) {
-                    d_cutVertex[v] = 1;
+                    d_cut_vertex[v] = 1;
                 }
                 return;   // not part of fund → bridge, no hook
         }

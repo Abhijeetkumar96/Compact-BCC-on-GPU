@@ -121,11 +121,18 @@ void identify_bridges_kernel(
 
         // CASE 2: Original vertex
         else {
+
             if (d_isPartOfFund[i] == 0) {
                 printf("BRIDGE (original): %d -- %d\n", i, par);
 
                 int u = i;
                 int v = par;
+
+                printf("DEBUG: i=%d par=%d  u=%d v=%d\n", i, par, u, v);
+                printf("DEBUG: offset[u]=%ld offset[u+1]=%ld  deg_u=%ld\n",
+                        d_offset[u], d_offset[u+1], d_offset[u+1] - d_offset[u]);
+                printf("DEBUG: offset[v]=%ld offset[v+1]=%ld  deg_v=%ld\n",
+                        d_offset[v], d_offset[v+1], d_offset[v+1] - d_offset[v]);
 
                 if (d_offset[u+1] - d_offset[u] > 1) {
                     printf("  marking %d as CUT VERTEX (deg=%d)\n", 

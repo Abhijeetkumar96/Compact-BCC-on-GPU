@@ -32,7 +32,7 @@ public:
     int *d_parent, *d_level;
 
     // BCC-related parameters
-    int *d_isSafe, *d_isPartofFund, *d_cut_vertex;
+    int *d_isSafe, *d_isPartofFund, *d_cut_vertex, *d_associated_lca;
     int *d_baseVertex;  // Every non - tree edge has an associated base vertex
     int* d_is_baseVertex; // My parent is lca or not
     long *d_nonTreeEdgeId;

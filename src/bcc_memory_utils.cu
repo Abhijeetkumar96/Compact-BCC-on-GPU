@@ -31,6 +31,7 @@ gpu_bcc::gpu_bcc(int vertices, long edges) : numVert(vertices), numEdges(edges) 
     CUDA_CHECK(cudaMalloc(&d_imp_bcc_num,   vert_size), "Failed to allocate memory for d_imp_bcc_num");
     CUDA_CHECK(cudaMalloc(&d_isPartofFund,  2 * vert_size), "Failed to allocate memory for d_isPartofFund");
     CUDA_CHECK(cudaMalloc(&d_is_baseVertex, vert_size), "Failed to allocate memory for d_is_baseVertex");
+    CUDA_CHECK(cudaMalloc(&d_associated_lca, numEdges * sizeof(int)), "Failed to allocate memory for d_nonTreeEdgeId");
     CUDA_CHECK(cudaMalloc(&d_nonTreeEdgeId, numVert * sizeof(long)), "Failed to allocate memory for d_nonTreeEdgeId");
 
     // For connected Components
@@ -90,6 +91,7 @@ void gpu_bcc::init(int numVert, long num_non_tree_edges) {
     size_t vert_size = numVert * sizeof(int);
     Timer myTimer;
     // Initialize GPU memory
+    CUDA_CHECK(cudaMemset(d_imp_bcc_num,   0, vert_size), "Failed to initialize level array.");
     CUDA_CHECK(cudaMemset(d_level,        -1, vert_size), "Failed to initialize level array.");
     CUDA_CHECK(cudaMemset(d_isSafe,        0, vert_size), "Failed to memset d_isSafe");
     CUDA_CHECK(cudaMemset(d_cut_vertex,    0, vert_size), "Failed to memset d_cut_vertex");

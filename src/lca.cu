@@ -20,7 +20,8 @@ void find_LCA(
     int* base_u, 
     int* base_v, 
     int* baseVertex, 
-    int* d_isBaseVertex) {
+    int* d_isBaseVertex,
+    int* d_associated_lca) {
 
     long i = blockIdx.x * blockDim.x + threadIdx.x;
 
@@ -61,6 +62,7 @@ void find_LCA(
             is_marked[higher] = 1;
             higher = parent[higher];
         }
+        d_associated_lca[i] = parent[lower];
 
         // Update base vertices
         base_u[i] = lower;
@@ -79,7 +81,7 @@ void find_LCA(
 void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
 
     int numVert            =    g_bcc_ds.numVert;
-    long numNonTreeEdges   =    g_bcc_ds.numEdges;
+    long numEdges          =    g_bcc_ds.numEdges;
     
     int *d_rep             =    g_bcc_ds.d_rep;
     int *d_baseU           =    g_bcc_ds.d_baseU;
@@ -92,17 +94,17 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
     int *d_baseVertex      =    g_bcc_ds.d_baseVertex;  // Every non - tree edge has an associated base vertex
     int *d_isPartofFund    =    g_bcc_ds.d_isPartofFund;
     int *d_is_baseVertex   =    g_bcc_ds.d_is_baseVertex; // My parent is lca or not
-    
+    int *d_associated_lca  =    g_bcc_ds.d_associated_lca;
     long *d_nonTreeEdgeId  =    g_bcc_ds.d_nonTreeEdgeId;
     
     cudaDeviceProp prop;
     CUDA_CHECK(cudaGetDeviceProperties(&prop, 0), "Failed to get device properties");
 
     const long threadsPerBlock = prop.maxThreadsPerBlock;
-    long numBlocksEdges = (numNonTreeEdges + threadsPerBlock - 1) / threadsPerBlock;
+    long numBlocksEdges = (numEdges + threadsPerBlock - 1) / threadsPerBlock;
 
     find_LCA<<<numBlocksEdges, threadsPerBlock>>>(
-        numNonTreeEdges,     // Input
+        numEdges,     // Input
         d_nonTreeEdge_U,     // Input
         d_nonTreeEdge_V,     // Input
         d_parent,            // Input
@@ -114,7 +116,8 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
         d_baseU,             // Output
         d_baseV,             // Output
         d_baseVertex,        // Output
-        d_is_baseVertex      // Output
+        d_is_baseVertex,      // Output
+        d_associated_lca
     );
 
     CUDA_CHECK(cudaGetLastError(), "find_LCA Kernel launch failed");
@@ -125,21 +128,22 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
 
     #ifdef DEBUG
         size_t vert_size           = numVert * sizeof(int);
-        size_t non_tree_edges_size = numNonTreeEdges * sizeof(int);
-        std::vector<int> host_baseU(numNonTreeEdges);
-        std::vector<int> host_baseV(numNonTreeEdges);
+        size_t non_tree_edges_size = numEdges * sizeof(int);
+        std::vector<int> host_baseU(numEdges);
+        std::vector<int> host_baseV(numEdges);
         
         CUDA_CHECK(cudaMemcpy(host_baseU.data(), d_baseU, non_tree_edges_size, cudaMemcpyDeviceToHost), "Failed to copy d_lca_u to host");
         CUDA_CHECK(cudaMemcpy(host_baseV.data(), d_baseV, non_tree_edges_size, cudaMemcpyDeviceToHost), "Failed to copy d_lca_v to host");
 
         // Host vectors
-        std::vector<int> host_isPartofFund(numVert), host_isSafe(numVert),host_nonTreeEdgeId(numVert), host_baseVertex(numNonTreeEdges),host_isBaseVertex(numVert);
+        std::vector<int> host_isPartofFund(numVert), host_isSafe(numVert),host_nonTreeEdgeId(numVert), host_baseVertex(numEdges),host_isBaseVertex(numVert), host_associated_lca(numEdges);
 
         // Copying data from device to host
         CUDA_CHECK(cudaMemcpy(host_isPartofFund.data(),  d_isPartofFund,  vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_isPartofFund to host");
         CUDA_CHECK(cudaMemcpy(host_isBaseVertex.data(),  d_is_baseVertex, vert_size, cudaMemcpyDeviceToHost), "Failed to copy d_isBaseVertex to host");
         CUDA_CHECK(cudaMemcpy(host_baseVertex.data(),    d_baseVertex, non_tree_edges_size, cudaMemcpyDeviceToHost), "Failed to copy d_baseVertex to host");
-
+        CUDA_CHECK(cudaMemcpy(host_associated_lca.data(),    d_associated_lca, non_tree_edges_size, cudaMemcpyDeviceToHost), "Failed to copy d_associated_lca to host");
+        
         // Print the data
         print_vector(host_baseU, "Base U");
         print_vector(host_baseV, "Base V");
@@ -152,7 +156,7 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
     #endif
         
     // call cc 
-    connected_comp(numNonTreeEdges, d_baseU, d_baseV, numVert, d_rep, g_bcc_ds.d_flag);
+    connected_comp(numEdges, d_baseU, d_baseV, numVert, d_rep, g_bcc_ds.d_flag);
 
     #ifdef DEBUG
         std::cout << "\ncc output:";

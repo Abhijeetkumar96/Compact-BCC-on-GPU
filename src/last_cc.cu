@@ -114,6 +114,8 @@ void identify_bridges_kernel(
         else {
             if (d_isPartOfFund[i] == 0)
                 printf("BRIDGE (original): %d -- %d\n\n", i, par);
+                int u = i;
+                int v = par;
                 if(d_offset[u+1] - d_offset[u] > 1) {
                     d_cutVertex[u] = 1;
                 }
